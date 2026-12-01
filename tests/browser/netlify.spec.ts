@@ -1,5 +1,7 @@
 ﻿import { test, expect } from "@playwright/test";
 
+import { requestableDate } from "./calendar-helper";
+
 // Run against npm run build:netlify and a static preview. Every POST is intercepted.
 test("Netlify build submits the full URL-encoded session, handles failures, and preserves its reference", async ({
   page,
@@ -19,10 +21,7 @@ test("Netlify build submits the full URL-encoded session, handles failures, and 
   await page
     .getByRole("button", { name: /^(Choose date|Set group|Your details)$/ })
     .click();
-  await page
-    .getByRole("button", { name: /request only/ })
-    .first()
-    .click();
+  await (await requestableDate(page)).click();
   await page
     .getByRole("button", { name: /^(Choose date|Set group|Your details)$/ })
     .click();

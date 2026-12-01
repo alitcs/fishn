@@ -1,5 +1,6 @@
 ﻿import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { requestableDate } from "./calendar-helper";
 
 const next = (page: Page) =>
   page
@@ -13,11 +14,7 @@ const tripButton = (
   page.getByRole("button", { name: place + " — " + experience, exact: true });
 const submitButton = (page: Page) =>
   page.getByRole("button", { name: "Submit", exact: true });
-const chooseDate = (page: Page) =>
-  page
-    .getByRole("button", { name: /request only/ })
-    .first()
-    .click();
+const chooseDate = async (page: Page) => (await requestableDate(page)).click();
 async function reachContact(page: Page) {
   await next(page);
   await chooseDate(page);
@@ -451,10 +448,7 @@ test("reduced motion and keyboard navigation remain usable", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/book");
   await next(page);
-  await page
-    .getByRole("button", { name: /request only/ })
-    .first()
-    .focus();
+  await (await requestableDate(page)).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".calendar-grid button:focus")).toHaveCount(1);
   expect(

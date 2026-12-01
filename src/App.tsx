@@ -11,9 +11,11 @@ import {
   NotFound,
 } from "./pages";
 import { BookingPage } from "./booking/BookingPage";
+import { AdminRoute } from "./auth/AdminRoute";
 export function App() {
   return (
     <Routes>
+      <Route path="admin" element={<AdminRoute />} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="experiences" element={<ExperiencesPage />} />

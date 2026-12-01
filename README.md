@@ -52,6 +52,39 @@ HTTP errors, network failures, unprocessed form HTML, and app fallbacks remain e
 
 ## Configuration and business content
 
+### Owner login
+
+`/admin` uses Amplify Auth and the Fishn Cognito user pool. Set these public build
+variables in `.env.local` locally and in Netlify's build environment for deployment:
+
+```env
+VITE_COGNITO_USER_POOL_ID=us-east-2_2x7jYWImd
+VITE_COGNITO_CLIENT_ID=5c5rrdb97oj4cfu2sufviufi0f
+```
+
+Restart Vite or rebuild after changing them. These identifiers are public; never
+put AWS access keys, client secrets, passwords, or tokens in Vite variables.
+The frontend requires a browser app client without a secret and with SRP sign-in.
+In Cognito, disable self-registration, create the exact `Admins` group, provision
+the owner account, and add it to that group. The form supports first-login
+temporary-password replacement. Sign out/in after changing group membership.
+Additional challenges such as MFA need UI support before enabling them. Password
+recovery UI is deferred; expired temporary passwords can be reissued in Cognito.
+
+The signed access token is checked for issuer, signature, application, token type,
+expiry, and `Admins` membership. Browser sessions use Amplify's default local
+storage. Sign out on shared devices. Group changes affect existing tokens when
+they refresh or expire, not immediately. Future backend operations must enforce
+permissions independently. Login alone does not secure a backend API.
+
+The admin route is pre-rendered separately with `noindex` and excluded from the
+public sitemap. Auth libraries load only on this route, with no public admin
+toolbar, journal controls, or changes to the gallery. No backend/storage resources
+are provisioned. `tests/browser/auth.spec.ts` uses local signed Cognito fixtures;
+actual owner login must also be verified manually without sharing credentials.
+
+### Public site configuration
+
 - src/data/config.ts: request policies, allowed durations, official links, and experience configuration.
 - src/data/pricing.ts: owner-supplied CAD rates. Shoreline is $50/hour plus $20/hour per extra person; ice is $75/hour plus $25/hour per extra person. Durations are 2, 4, 6, or 8 hours.
 - src/data/locations.ts and src/data/scenes.ts: destinations and booking backgrounds.

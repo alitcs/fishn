@@ -16,4 +16,10 @@ Set SITE_URL in Netlify's build environment to the final custom origin if needed
 
 This cleanup does not deploy the site or change Netlify notification settings. Live delivery must be verified on the deployed site.
 
+For owner login, add `VITE_COGNITO_USER_POOL_ID=us-east-2_2x7jYWImd` and
+`VITE_COGNITO_CLIENT_ID=5c5rrdb97oj4cfu2sufviufi0f` to the site's Netlify build
+environment and redeploy. They are public identifiers; no AWS secret is required.
+The build produces `/admin/index.html` so direct visits and refreshes work without
+a catch-all rewrite. Public routes and the real 404 remain pre-rendered as before.
+
 Official references: [Forms setup](https://docs.netlify.com/manage/forms/setup/), [Email notifications](https://docs.netlify.com/manage/forms/notifications/).

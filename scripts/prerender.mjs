@@ -102,6 +102,18 @@ for (const [route, [title, description]] of Object.entries(routes)) {
     head.replace("<!--app-html-->", render(route)),
   );
 }
+// A real static login route preserves direct navigation without changing the
+// existing public 404 behavior. Keep owner access out of the public sitemap.
+await mkdir("dist/client/admin", { recursive: true });
+await writeFile(
+  "dist/client/admin/index.html",
+  template
+    .replace(/<link\s+data-hero-preload\b[^>]*\/?>/, "")
+    .replace(/<title>.*?<\/title>/, "<title>fishn — Owner access</title>")
+    .replace(/<meta\s+name="description"[^>]*>/, '<meta name="description" content="Owner sign in for fishn." />')
+    .replace("<!--app-html-->", render("/admin"))
+    .replace("</head>", '<meta name="robots" content="noindex" /></head>'),
+);
 await writeFile(
   "dist/client/404.html",
   template
