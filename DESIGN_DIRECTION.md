@@ -2,11 +2,11 @@
 
 Updated 22 November 2026. The latest pass removes repetition and restores a more restrained visual hierarchy. No award or measured conversion improvement is claimed.
 
-## Three chapters
+## Four chapters
 
-The homepage has three full-height sections: guided fishing, booking, and Good to know. Native CSS scroll snapping settles each section into view. There is no global wheel handler or scripted scroll takeover. Longer contact steps can scroll inside their oversized section. The small section navigator and Book action return visitors to the existing booking state.
+The homepage has four sections: guided fishing, booking, Journal, and Good to know. The journal and other chapters retain their viewport-sized compositions. Native proximity scroll snapping allows free vertical scrolling and gently settles nearby sections into view. There is no global wheel handler or scripted scroll takeover. Longer contact steps can scroll inside their oversized section. The small section navigator and Book action return visitors to the existing booking state.
 
-The footer sits within the final chapter, so it does not create a fourth page. Reduced motion keeps native scrolling and removes gallery animations.
+The footer sits within the final chapter. Reduced motion keeps native scrolling and removes gallery animations.
 
 ## Essential copy
 
@@ -18,13 +18,15 @@ The four-step flow, 2/4/6/8 hour trips, flexible group sizes, live CAD totals, l
 
 The panes have a 1.8% neutral fill, 13px background blur, fine straight borders, no rounded corners, and no heavy surface shadow. The landscape remains visible through the pane. On the bright ice scene, dark text replaces white so the photograph can remain light. Buttons and fields use square edges throughout the same system.
 
-## A small journal
+## A journal in the main journey
 
-The quiet Journal action opens a compact filmstrip drawer at the bottom of the screen. The page remains visible. The drawer mixes 23 catch and landscape photographs, excluding the five UI references. It has no oversized title, thumbnail dashboard, captions, or separate landing page.
+The header's Journal link goes directly to a photo grid in the homepage, with four columns on desktop, three on tablets, and two on phones. The grid flows into columns and scrolls horizontally within a viewport-sized chapter, with up to four rows and fewer rows on short screens. Vertical gestures continue through the homepage. Returning from a photo restores the horizontal grid position. Selecting a photo replaces the grid with a large inline viewer. Previous/next controls, keyboard arrows, and horizontal swipes browse the collection; Back to gallery, clicking the centered photo, or Escape returns to the grid and focuses the viewed image. Both views keep vertical page scrolling available, with no modal, body scroll lock, or focus trap. The journal includes all 27 existing fishing, landscape, and equipment photographs, excluding the five UI references. Its dark green palette, light typography, fine borders, and square controls continue the rest of the site.
 
-Frames retain varied proportions, show neighboring photographs, and settle into the center with native horizontal snapping. Arrow controls, keyboard arrows, Home/End, touch swiping, Escape, explicit focus wrapping, and restoration of focus and page position are supported. Images outside the immediate frame load lazily. Originals remain untouched; display crops focus on fish and keep faces outside the selected portraits. Some hands and clothing remain where they overlap the catch.
+Frames retain their proportions and existing crops, show neighboring photographs, and settle into the center with native horizontal snapping. Home/End jump to the first or last photo. Browsing preserves booking selections. Returning to the grid restores the page position and brings the viewed image into view when needed. Images outside the immediate frame load lazily. Originals remain untouched; display crops focus on fish and keep faces outside the selected portraits. Some hands and clothing remain where they overlap the catch.
 
-Five additional photographs use responsive gallery-specific WebPs sized for the drawer. Existing large landscape sources are preserved. Asset preparation avoids rewriting an unchanged manifest.
+The journal presents only photographs in its default grid. Visible headings, captions, tile titles, dividers, counters, and instructions are removed. The single-photo view has three small, borderless icons for previous photo, back to grid, and next photo. Descriptions, control labels, and photo position remain available to screen readers.
+
+Five photographs use responsive gallery-specific WebPs, now including a 1600px variant for the larger viewer when the original permits. Existing large landscape sources are preserved. Asset preparation avoids rewriting an unchanged manifest. This remains a static collection with no upload or admin management features.
 
 ## Netlify remains prepared
 

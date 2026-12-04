@@ -301,9 +301,9 @@
   color: #17212c;
 }
 
-/* Three native scrolling chapters. Oversized form steps remain freely scrollable. */
+/* Four native scrolling chapters. Oversized form steps remain freely scrollable. */
 html.home-snap {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
   scroll-padding-top: 0;
 }
 .booking-home > section {
@@ -491,177 +491,6 @@ html.home-snap {
   font-size: 15px;
 }
 
-/* A small contact sheet, kept beside the page instead of taking it over. */
-.catch-gallery {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: calc(100 * var(--layout-dvh));
-  max-width: none;
-  max-height: none;
-  padding: 26px;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  overflow: hidden;
-}
-.catch-gallery::backdrop {
-  background: #03080d30;
-}
-.journal-drawer {
-  position: absolute;
-  right: 26px;
-  bottom: 26px;
-  width: min(850px, calc(100% - 52px));
-  padding: 8px 20px 12px;
-  --frame-height: 215px;
-  --frame-max: 430px;
-  --glass-fill: #0c111710;
-  --glass-filter: blur(20px) brightness(0.7);
-  animation: journal-open 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.journal-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 47px;
-  border-bottom: 1px solid #ffffff30;
-}
-.journal-top h2 {
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  font-weight: 400;
-}
-.journal-top button {
-  height: 44px;
-  width: 44px;
-  border: 0;
-  background: transparent;
-  font-size: 27px;
-  font-weight: 300;
-  margin-right: -12px;
-}
-.journal-rail {
-  display: flex;
-  position: relative;
-  align-items: center;
-  gap: 23px;
-  height: 285px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  touch-action: pan-x;
-}
-.journal-rail::-webkit-scrollbar {
-  display: none;
-}
-.journal-rail::before,
-.journal-rail::after {
-  content: "";
-  flex: 0 0
-    max(
-      12px,
-      calc(
-        (
-            100% -
-              clamp(
-                100px,
-                var(--first-aspect) * var(--frame-height),
-                var(--frame-max)
-              )
-          ) /
-          2 - 23px
-      )
-    );
-}
-.journal-rail::after {
-  flex-basis: max(
-    12px,
-    calc(
-      (
-          100% -
-            clamp(
-              100px,
-              var(--last-aspect) * var(--frame-height),
-              var(--frame-max)
-            )
-        ) /
-        2 - 23px
-    )
-  );
-}
-.journal-frame {
-  flex: 0 0
-    clamp(
-      100px,
-      calc(var(--frame-aspect) * var(--frame-height)),
-      var(--frame-max)
-    );
-  padding: 0;
-  border: 0;
-  background: transparent;
-  position: relative;
-  scroll-snap-align: center;
-  opacity: 0.6;
-  transform: scale(0.92);
-  transition:
-    opacity 0.35s,
-    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.journal-frame[aria-pressed="true"] {
-  opacity: 1;
-  transform: scale(1);
-}
-.catch-crop {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: var(--crop-aspect);
-  width: 100%;
-}
-.catch-crop > img {
-  position: absolute;
-  max-width: none;
-  object-fit: fill;
-}
-.frame-number {
-  position: absolute;
-  left: 0;
-  bottom: -21px;
-  font-size: 8px;
-  letter-spacing: 0.06em;
-}
-.gallery-controls {
-  border-top: 1px solid #ffffff30;
-  padding-top: 6px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 18px;
-}
-.gallery-controls button {
-  width: 44px;
-  min-height: 38px;
-  border: 0;
-  background: transparent;
-  font-size: 22px;
-}
-.gallery-controls > span {
-  font-size: 10px;
-  letter-spacing: 0.06em;
-}
-@keyframes journal-open {
-  from {
-    opacity: 0;
-    transform: translateY(25px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
@@ -852,53 +681,7 @@ html.home-snap {
   .is-home .footer-bottom > div {
     gap: 25px;
   }
-  .catch-gallery {
-    padding: 12px;
-  }
-  .journal-drawer {
-    right: 12px;
-    bottom: 12px;
-    width: calc(100% - 24px);
-    padding-inline: 14px;
-    --frame-height: 170px;
-    --frame-max: 290px;
-  }
-  .journal-rail {
-    height: 235px;
-    gap: 17px;
-  }
-  .journal-rail::before {
-    flex-basis: max(
-      12px,
-      calc(
-        (
-            100% -
-              clamp(
-                100px,
-                var(--first-aspect) * var(--frame-height),
-                var(--frame-max)
-              )
-          ) /
-          2 - 17px
-      )
-    );
-  }
-  .journal-rail::after {
-    flex-basis: max(
-      12px,
-      calc(
-        (
-            100% -
-              clamp(
-                100px,
-                var(--last-aspect) * var(--frame-height),
-                var(--frame-max)
-              )
-          ) /
-          2 - 17px
-      )
-    );
-  }
+
 }
 @media (max-width: 360px) {
   .service-hero {
@@ -936,10 +719,6 @@ html.home-snap {
   html.home-snap {
     scroll-behavior: auto;
   }
-  .journal-drawer {
-    animation: none;
-  }
-  .journal-frame,
   .chapter-nav i,
   .chapter-nav span {
     transition: none;
@@ -1301,7 +1080,7 @@ html.home-snap {
   .hero-plan { margin-top: 18px; }
 }
 
-/* Mobile has one scroll surface and three viewport-sized snap pages. */
+/* Mobile has one scroll surface and four viewport-sized snap pages. */
 @media (max-width: 700px) {
   html.home-snap,
   html.home-snap body {
@@ -1315,7 +1094,7 @@ html.home-snap {
     height: 100%;
     overflow-x: hidden;
     overflow-y: auto;
-    scroll-snap-type: y mandatory;
+    scroll-snap-type: y proximity;
     scroll-padding: 0;
     scroll-behavior: smooth;
     overscroll-behavior-y: contain;

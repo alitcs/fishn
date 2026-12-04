@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Development runs at http://127.0.0.1:5173. Photos and the local font are included in public/. If rebuilding image assets is necessary, run node scripts/prepare-assets.mjs.
+Development runs at http://127.0.0.1:5173. Starting development automatically prepares the photos and local font in public/. Production builds also prepare these assets. To regenerate them manually, run node scripts/prepare-assets.mjs.
 
 ```sh
 npm run build
@@ -38,7 +38,7 @@ The production preview runs at http://127.0.0.1:4176 and serves the actual pre-r
 
 The website's application code is TypeScript (.ts) and React with TypeScript (.tsx). The .mjs files are JavaScript ES modules that Node runs for build and maintenance tasks; they are not another frontend or a second application. eslint.config.js is the lint configuration. Browser JavaScript is generated from TypeScript during the build.
 
-Original JPGs are build inputs and remain in the repository root. The five UI/map reference JPGs are design references only. See [ASSET_INVENTORY.md](ASSET_INVENTORY.md) and [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md). Generated dist/, .work/, and test-results/ are ignored by Git.
+Original JPGs are build inputs and remain in the repository root. Generated public/images/*.webp files stay local and are rebuilt from those originals during development and deployment; they are ignored by Git. The five UI/map reference JPGs are design references only. See [ASSET_INVENTORY.md](ASSET_INVENTORY.md) and [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md). Generated dist/, .work/, and test-results/ are also ignored by Git.
 
 ## Netlify deployment and email
 
@@ -79,7 +79,8 @@ permissions independently. Login alone does not secure a backend API.
 
 The admin route is pre-rendered separately with `noindex` and excluded from the
 public sitemap. Auth libraries load only on this route, with no public admin
-toolbar, journal controls, or changes to the gallery. No backend/storage resources
+toolbar or owner-only journal controls. The public journal is a homepage chapter
+with a default photo grid and an inline photo viewer; its photo list remains bundled with the site. No backend/storage resources
 are provisioned. `tests/browser/auth.spec.ts` uses local signed Cognito fixtures;
 actual owner login must also be verified manually without sharing credentials.
 

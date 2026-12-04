@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
-import { CatchGallery } from "./gallery/CatchGallery";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { officialLinks } from "./data/config";
 import { AnalyticsSettings, track } from "./services/analytics";
@@ -163,8 +162,7 @@ const routeTitles: Record<string, string> = {
   "/privacy": "Privacy & your information",
 };
 export function Layout() {
-  const [galleryOpen, setGalleryOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const previous = useRef(pathname);
   const photoHeader = pathname !== "/privacy";
   useEffect(() => {
@@ -178,6 +176,11 @@ export function Layout() {
       previous.current = pathname;
     }
   }, [pathname]);
+  useEffect(() => {
+    if (pathname !== "/" || hash !== "#journal") return;
+    const frame = requestAnimationFrame(() => document.getElementById("journal")?.scrollIntoView({ block: "start", behavior: "instant" }));
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
   return (
     <div className={`site-shell ${pathname === "/" ? "is-home" : ""}`}>
       <a className="skip-link" href="#main">
@@ -190,16 +193,9 @@ export function Layout() {
           fishn<span className="brand-dot">.</span>
         </Link>
         <nav aria-label="Main navigation" className="journey-nav">
-          <button
-            type="button"
-            className="gallery-open"
-            onClick={() => setGalleryOpen(true)}
-            aria-haspopup="dialog"
-            aria-label="Open catch gallery"
-          >
-            <span>Journal</span>
-            <span aria-hidden="true">+</span>
-          </button>
+          {pathname === "/" ? (
+            <a className="gallery-open" href="#journal">Journal</a>
+          ) : <Link className="gallery-open" to="/#journal">Journal</Link>}
           {pathname === "/" ? (
             <a
               className="journey-book"
@@ -220,7 +216,6 @@ export function Layout() {
       <main id="main">
         <Outlet />
       </main>
-      <CatchGallery open={galleryOpen} onClose={() => setGalleryOpen(false)} />
       {pathname !== "/" && <SiteFooter />}
     </div>
   );

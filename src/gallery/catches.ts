@@ -132,6 +132,30 @@ export const catches = [
     crop: [0, 0, 1, 1],
   },
   {
+    image: "fishinnet",
+    title: "In the net",
+    note: "A catch brought close to shore",
+    crop: [0, 0, 1, 1],
+  },
+  {
+    image: "closeupreelandmug",
+    title: "Between casts",
+    note: "A quiet moment beside the river",
+    crop: [0, 0, 1, 1],
+  },
+  {
+    image: "fishonrock",
+    title: "At the water’s edge",
+    note: "A shoreline catch on the rocks",
+    crop: [0, 0, 1, 1],
+  },
+  {
+    image: "lure",
+    title: "Small details",
+    note: "A closer look at the tackle",
+    crop: [0, 0, 1, 1],
+  },
+  {
     image: "icefishtail1",
     title: "A fin study",
     note: "A patterned tail fin against ice",

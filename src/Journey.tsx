@@ -4,6 +4,7 @@ import { TripRates } from "./booking/TripPricing";
 import { External, FocusFrame, Photo, SiteFooter } from "./components";
 import { officialLinks } from "./data/config";
 import { track } from "./services/analytics";
+import { JournalSection } from "./gallery/JournalSection";
 
 export function Journey() {
   const root = useRef<HTMLDivElement>(null);
@@ -70,6 +71,7 @@ export function Journey() {
         </div>
       </section>
       <BookingPage embedded />
+      <JournalSection />
       <section
         id="good-to-know"
         className="booking-answers"
@@ -111,6 +113,7 @@ export function Journey() {
         {[
           ["intro", "Introduction"],
           ["book", "Book a session"],
+          ["journal", "Journal"],
           ["good-to-know", "Good to know"],
         ].map(([id, label], index) => (
           <a

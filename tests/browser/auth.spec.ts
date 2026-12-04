@@ -84,9 +84,10 @@ test("direct owner route is pre-rendered without indexing or public admin contro
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("link", { name: "fishn home", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Open catch gallery" })).toBeVisible();
-  await page.getByRole("button", { name: "Open catch gallery" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("link", { name: "Journal", exact: true }).first().click();
+  await page.getByRole("button", { name: "View Lake Simcoe", exact: true }).click();
+  await expect(page.locator(".journal-detail")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /upload|delete|add image/i })).toHaveCount(0);
   expect(operations).toEqual([]);
   expect(errors).toEqual([]);

@@ -467,72 +467,141 @@ test("reduced motion and keyboard navigation remain usable", async ({
   await expect(page.locator("#booking-step-title")).toBeFocused();
 });
 
-test("the optional gallery preserves the session, traps focus, and supports keyboard browsing", async ({
-  page,
-}) => {
+test("the default journal grid is part of the page at every screen size", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height, columns] of [[1440, 1000, 4], [768, 1024, 3], [390, 844, 2], [320, 568, 2]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Journal", exact: true }).first().click();
+    const journal = page.locator("#journal");
+    await expect(journal.locator(".journal-grid-tile")).toHaveCount(27);
+    await expect(journal.locator(".journal-grid-view")).toBeVisible();
+    await expect(journal.locator(".journal-detail")).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await journal.locator(".journal-grid").evaluate((el) => {
+      const style = getComputedStyle(el);
+      const tile = el.firstElementChild as HTMLElement;
+      return Math.round((el.clientWidth + parseFloat(style.columnGap)) / (tile.offsetWidth + parseFloat(style.columnGap)));
+    })).toBe(columns);
+    expect(await journal.locator(".journal-grid-view").evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+    const grid = journal.locator(".journal-grid-view");
+    expect(await grid.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    const pageY = await page.evaluate(() => window.scrollY + document.querySelector(".booking-home")!.scrollTop);
+    await grid.evaluate((el) => el.scrollBy({ left: el.clientWidth, behavior: "instant" }));
+    await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+    expect(await page.evaluate(() => window.scrollY + document.querySelector(".booking-home")!.scrollTop)).toBe(pageY);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test("inline photo browsing preserves booking and returns to the selected photo in the grid", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.locator(".hero-plan").click();
   await next(page);
   await chooseDate(page);
-  const selectedDate = await page
-    .locator(".calendar-grid button[aria-pressed=true]")
-    .getAttribute("data-date");
-  await page.getByRole("button", { name: "Open catch gallery" }).click();
-  const dialog = page.getByRole("dialog", { name: "Journal" });
-  await expect(dialog).toBeVisible();
-  await expect(page.locator(".journal-frame")).toHaveCount(23);
-  expect(
-    await page.locator(".journal-frame img").evaluateAll(async (nodes) => {
-      const images = nodes as HTMLImageElement[];
-      images.forEach((image) => (image.loading = "eager"));
-      await Promise.all(images.map((image) => image.decode().catch(() => {})));
-      return images
-        .filter((image) => !image.naturalWidth)
-        .map((image) => image.src);
-    }),
-  ).toEqual([]);
-  await page.getByRole("button", { name: "Next catch", exact: true }).click();
-  await expect(page.locator(".gallery-controls > span")).toHaveText("02 / 23");
-  await expect(
-    page.locator(".journal-frame[aria-pressed=true] img"),
-  ).toHaveAttribute("src", /monsterfish2/);
-  await page.keyboard.press("ArrowLeft");
-  await expect(page.locator(".gallery-controls > span")).toHaveText("01 / 23");
+  const selectedDate = await page.locator(".calendar-grid button[aria-pressed=true]").getAttribute("data-date");
+  await page.getByRole("link", { name: "Journal", exact: true }).first().click();
+  const journal = page.locator("#journal");
+  await journal.getByRole("button", { name: "View In the net", exact: true }).click();
+  const detail = journal.locator(".journal-detail");
+  await expect(detail.locator(".journal-photo-status")).toContainText("In the net");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(detail.locator(".journal-photo-status")).toContainText("Between casts");
+  await detail.getByRole("button", { name: "Previous photograph" }).click();
+  await expect(detail.locator(".journal-photo-status")).toContainText("In the net");
   await page.keyboard.press("End");
-  await expect(page.locator(".gallery-controls > span")).toHaveText("23 / 23");
-  await expect(
-    page.locator(".journal-frame[aria-pressed=true] img"),
-  ).toHaveAttribute("src", /icefishtail1/);
+  await expect(detail.locator(".journal-photo-status")).toContainText("Photograph 27 of 27");
   await page.keyboard.press("Home");
-  await expect(page.locator(".gallery-controls > span")).toHaveText("01 / 23");
-  await page.keyboard.press("Tab");
-  expect(
-    await page.evaluate(() =>
-      Boolean(document.activeElement?.closest("dialog")),
-    ),
-  ).toBe(true);
-  await page.keyboard.press("Escape");
-  await expect(dialog).not.toBeVisible();
+  await expect(detail.locator(".journal-photo-status")).toContainText("Lake Simcoe");
+  await detail.getByRole("button", { name: "Back to gallery", exact: true }).click();
+  await expect(journal.getByRole("button", { name: "View Lake Simcoe", exact: true })).toBeFocused();
+  await journal.getByRole("button", { name: "View A fin study", exact: true }).click();
+  await detail.getByRole("button", { name: "Back to gallery from A fin study", exact: true }).click();
+  await expect(journal.getByRole("button", { name: "View A fin study", exact: true })).toBeFocused();
+  await expect(journal.getByRole("button", { name: "View A fin study", exact: true })).toBeInViewport();
   await expect(page.locator("#book")).toHaveAttribute("data-step", "1");
-  await expect(
-    page.locator(".calendar-grid button[aria-pressed=true]"),
-  ).toHaveAttribute("data-date", selectedDate!);
-  await expect(
-    page.getByRole("button", { name: "Open catch gallery" }),
-  ).toBeFocused();
-  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
-    "hidden",
-  );
+  await expect(page.locator(".calendar-grid button[aria-pressed=true]")).toHaveAttribute("data-date", selectedDate!);
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
 });
 
-test("the three homepage chapters snap in order while the contact form remains scrollable", async ({
+test("vertical scrolling reaches the rest of the homepage from both grid and photo views", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.getByRole("link", { name: "Journal", exact: true }).first().click();
+    const pagePosition = () => page.evaluate(() => window.scrollY + document.querySelector(".booking-home")!.scrollTop);
+    const journal = page.locator("#journal");
+    const gridTop = await pagePosition();
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(pagePosition).toBeGreaterThan(gridTop + 100);
+    await journal.getByRole("button", { name: "View Lake Simcoe", exact: true }).click();
+    const detailTop = await pagePosition();
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(pagePosition).toBeGreaterThan(detailTop + 100);
+    await page.getByRole("link", { name: "Good to know", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Good to know." })).toBeInViewport();
+    await page.getByRole("link", { name: "Journal", exact: true }).first().click();
+    await journal.getByRole("button", { name: "Back to gallery", exact: true }).click();
+    await page.getByRole("link", { name: "Introduction", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  }
+});
+
+test.describe("touch journal browsing", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("horizontal swipes change photos and vertical swipes still move the page", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Journal", exact: true }).first().click();
+    await page.getByRole("button", { name: "View Lake Simcoe", exact: true }).click();
+    const rail = page.locator(".journal-detail .journal-rail");
+    const bounds = (await rail.boundingBox())!;
+    const touch = await page.context().newCDPSession(page);
+    async function swipe(fromX: number, fromY: number, toX: number, toY: number) {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: fromX, y: fromY }] });
+      for (let step = 1; step <= 8; step++) {
+        await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: fromX + (toX - fromX) * step / 8, y: fromY + (toY - fromY) * step / 8 }] });
+        await page.waitForTimeout(20);
+      }
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    await swipe(320, bounds.y + bounds.height / 2, 65, bounds.y + bounds.height / 2);
+    await expect(page.locator(".journal-photo-status")).not.toContainText("Lake Simcoe");
+    const before = await page.locator(".booking-home").evaluate((el) => el.scrollTop);
+    await swipe(195, bounds.y + bounds.height * 0.8, 195, bounds.y + bounds.height * 0.2);
+    await expect.poll(() => page.locator(".booking-home").evaluate((el) => el.scrollTop)).toBeGreaterThan(before + 30);
+    await page.getByRole("link", { name: "Journal", exact: true }).first().click();
+    await page.getByRole("button", { name: "Back to gallery", exact: true }).click();
+    const grid = page.locator(".journal-grid-view");
+    const gridBounds = (await grid.boundingBox())!;
+    const gridX = await grid.evaluate((el) => el.scrollLeft);
+    await swipe(320, gridBounds.y + gridBounds.height / 2, 65, gridBounds.y + gridBounds.height / 2);
+    await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBeGreaterThan(gridX + 30);
+    await touch.detach();
+  });
+});
+
+test("journal links from other pages lead to the default inline grid", async ({ page }) => {
+  await page.goto("/privacy");
+  await page.getByRole("link", { name: "Journal", exact: true }).click();
+  await expect(page.locator("#journal .journal-grid-view")).toBeInViewport();
+  await expect(page.locator("#journal .journal-grid-tile")).toHaveCount(27);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("the four homepage chapters snap in order while the contact form remains scrollable", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await expect(page.locator("html")).toHaveCSS(
     "scroll-snap-type",
-    "y mandatory",
+    /^y(?: proximity)?$/,
   );
   await page.mouse.move(400, 450);
   await page.mouse.wheel(0, 750);
@@ -544,6 +613,10 @@ test("the three homepage chapters snap in order while the contact form remains s
     )
     .toBeLessThan(3);
   await page.mouse.wheel(0, 750);
+  await expect
+    .poll(() => page.locator("#journal").evaluate((el) => Math.abs(el.getBoundingClientRect().top)))
+    .toBeLessThan(3);
+  await page.getByRole("link", { name: "Good to know", exact: true }).click();
   await expect
     .poll(() =>
       page
@@ -720,6 +793,7 @@ test.describe("mobile full-screen chapters", () => {
           return Math.abs(bounds!.y) + Math.abs(bounds!.height - page.viewportSize()!.height);
         }).toBeLessThan(2);
         expect(await page.locator(id).evaluate((element) => {
+          if (element.id === "journal") return true;
           const image = element.querySelector(".chapter-photo, .booking-exposure.is-active")!;
           const bounds = image.getBoundingClientRect();
           const section = element.getBoundingClientRect();
@@ -733,6 +807,9 @@ test.describe("mobile full-screen chapters", () => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height - 60 });
       await fillsScreen("#book");
       await scroller.evaluate((element) => element.scrollBy({ top: element.clientHeight * 0.75, behavior: "smooth" }));
+      await expect.poll(async () => Math.abs((await page.locator("#journal").boundingBox())!.y)).toBeLessThan(2);
+      await expect(page.locator("#journal .journal-grid-view")).toBeVisible();
+      await page.getByRole("link", { name: "Good to know", exact: true }).click();
       await fillsScreen("#good-to-know");
       await page.getByText("Pricing", { exact: true }).click();
       await page.getByText("Equipment", { exact: true }).click();

@@ -49,7 +49,7 @@ await Promise.all(
     const metadata = await sharp(`${name}.jpg`).metadata();
     const sources = [];
     for (const width of journalOnly.has(name)
-      ? [480, 960]
+      ? [480, 960, 1600]
       : [480, 960, 1600, 2560]) {
       const actualWidth = Math.min(width, metadata.width);
       if (sources.some((source) => source.width === actualWidth)) continue;

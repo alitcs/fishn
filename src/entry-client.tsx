@@ -7,6 +7,7 @@ import "./journey.css";
 import "./conversion.css";
 import "./glass.css";
 import "./desktop.css";
+import "./gallery/journal.css";
 captureAttribution();
 const root = document.getElementById("root")!;
 const app = (
